@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --firenze-terracotta: #762809;
+  --firenze-bordeaux: #5E1409;
+  --firenze-espresso: #2B130A;
+  --firenze-forest: #1E3226;
+  --firenze-gold: #C27E35;
+  --firenze-champagne: #FAEDC3;
+  --firenze-alabaster: #FFF9ED;
+  --firenze-cream: #F5F1E6;
+  --firenze-sand: #EDDED1;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--firenze-alabaster);
+    color: var(--firenze-espresso);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+/* Textura sutil inspirada na capa em couro terracota do Book Oficial Firenze */
+.bg-firenze-texture {
+  background-color: #5E1409;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(194, 126, 53, 0.16), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(43, 19, 10, 0.45), transparent 60%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(250, 237, 195, 0.018) 0px,
+      rgba(250, 237, 195, 0.018) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+}
+
+.bg-firenze-espresso {
+  background-color: #2B130A;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(118, 40, 9, 0.45), transparent 50%),
+    radial-gradient(circle at 10% 90%, rgba(30, 50, 38, 0.25), transparent 50%);
+}
+
+/* Scrollbar refinada */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F1E6;
+}
+::-webkit-scrollbar-thumb {
+  background: #762809;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5E1409;
+}
+
+@keyframes subtlePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
+  }
+}
+
+.whatsapp-pulse {
+  animation: subtlePulse 2.6s infinite;
+}

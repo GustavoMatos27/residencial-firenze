@@ -1,0 +1,60 @@
+name: Sincronizar Obra (Google Drive -> Netlify)
+
+on:
+  # Executa automaticamente todos os dias às 07:00 (Horário de Brasília / 10:00 UTC)
+  schedule:
+    - cron: '0 10 * * *'
+  # Permite disparar manualmente com 1 clique na aba Actions do GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-drive-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sincronizar arquivos da pasta pública do Google Drive
+        env:
+          GOOGLE_DRIVE_FOLDER_URL: ${{ secrets.GOOGLE_DRIVE_FOLDER_URL }}
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+        run: node scripts/update-drive.js
+
+      - name: Verificar alterações em public/obra-data.json
+        id: check_diff
+        run: |
+          if git diff --quiet public/obra-data.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commitar obra-data.json atualizado
+        if: steps.check_diff.outputs.changed == 'true'
+        run: |
+          git config user.name "Firenze Drive Bot"
+          git config user.email "bot@mendesklaconstrutora.com.br"
+          git add public/obra-data.json
+          git commit -m "chore(obra): atualiza galeria cronológica do Google Drive"
+          git push
+
+      - name: Disparar Netlify Build Hook (opcional)
+        if: steps.check_diff.outputs.changed == 'true'
+        env:
+          NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+        run: |
+          if [ -n "$NETLIFY_BUILD_HOOK_URL" ]; then
+            curl -fsSL -X POST -d '{}' "$NETLIFY_BUILD_HOOK_URL"
+            echo "Netlify Build Hook disparado com sucesso."
+          else
+            echo "NETLIFY_BUILD_HOOK_URL não configurado (o git push já dispara deploy automático no Netlify)."
+          fi
